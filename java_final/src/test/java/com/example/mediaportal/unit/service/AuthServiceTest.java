@@ -1,5 +1,7 @@
-package com.example.mediaportal.service;
+package com.example.mediaportal.unit.service;
 
+import com.example.mediaportal.service.AuthService;
+import com.example.mediaportal.service.JwtService;
 import com.example.mediaportal.dto.AuthResponse;
 import com.example.mediaportal.dto.RegisterRequest;
 import com.example.mediaportal.entity.Role;
@@ -45,6 +47,8 @@ class AuthServiceTest {
                 authenticationManager,
                 jwtService);
         when(userRepository.existsByUsername("editor")).thenReturn(false);
+        when(userRepository.save(any(UserEntity.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
 
         service.register(new RegisterRequest(" editor ", "password123"));
 

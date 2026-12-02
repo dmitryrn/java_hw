@@ -1,5 +1,7 @@
-package com.example.mediaportal.service;
+package com.example.mediaportal.unit.service;
 
+import com.example.mediaportal.service.AnalyticsService;
+import com.example.mediaportal.service.ContentService;
 import com.example.mediaportal.dto.ContentResponse;
 import com.example.mediaportal.dto.CreateContentRequest;
 import com.example.mediaportal.entity.Content;

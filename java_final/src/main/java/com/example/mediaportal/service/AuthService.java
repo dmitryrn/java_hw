@@ -3,6 +3,7 @@ package com.example.mediaportal.service;
 import com.example.mediaportal.dto.AuthResponse;
 import com.example.mediaportal.dto.LoginRequest;
 import com.example.mediaportal.dto.RegisterRequest;
+import com.example.mediaportal.dto.RegisterResponse;
 import com.example.mediaportal.entity.Role;
 import com.example.mediaportal.entity.UserEntity;
 import com.example.mediaportal.exception.ConflictException;
@@ -34,16 +35,17 @@ public class AuthService {
         this.jwtService = jwtService;
     }
 
-    public void register(RegisterRequest request) {
+    public RegisterResponse register(RegisterRequest request) {
         String username = request.username().trim();
         if (userRepository.existsByUsername(username)) {
             throw new ConflictException("Username is already registered");
         }
 
-        userRepository.save(new UserEntity(
+        UserEntity user = userRepository.save(new UserEntity(
                 username,
                 passwordEncoder.encode(request.password()),
                 Role.USER));
+        return new RegisterResponse(user.getId(), user.getUsername());
     }
 
     public AuthResponse login(LoginRequest request) {

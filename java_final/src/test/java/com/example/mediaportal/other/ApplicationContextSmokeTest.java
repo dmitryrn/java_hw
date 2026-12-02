@@ -1,10 +1,10 @@
-package com.example.mediaportal;
+package com.example.mediaportal.other;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 
 @SpringBootTest
-class MediaPortalApplicationTests {
+class ApplicationContextSmokeTest {
 
 	@Test
 	void contextLoads() {

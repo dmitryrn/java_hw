@@ -37,6 +37,10 @@ public class UserEntity {
         this.role = role;
     }
 
+    public UUID getId() {
+        return id;
+    }
+
     public String getUsername() {
         return username;
     }

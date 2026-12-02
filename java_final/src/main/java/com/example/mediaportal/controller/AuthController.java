@@ -3,6 +3,7 @@ package com.example.mediaportal.controller;
 import com.example.mediaportal.dto.AuthResponse;
 import com.example.mediaportal.dto.LoginRequest;
 import com.example.mediaportal.dto.RegisterRequest;
+import com.example.mediaportal.dto.RegisterResponse;
 import com.example.mediaportal.service.AuthService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -27,9 +28,8 @@ public class AuthController {
 
     @PostMapping("/register")
     @Operation(summary = "Register a user")
-    public ResponseEntity<Void> register(@Valid @RequestBody RegisterRequest request) {
-        authService.register(request);
-        return ResponseEntity.status(HttpStatus.CREATED).build();
+    public ResponseEntity<RegisterResponse> register(@Valid @RequestBody RegisterRequest request) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(authService.register(request));
     }
 
     @PostMapping("/login")

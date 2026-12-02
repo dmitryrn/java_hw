@@ -24,11 +24,22 @@ docker compose up -d
 ./mvnw spring-boot:run
 ```
 
-Run tests without external services:
+Run all tests (requires a running Docker daemon for the PostgreSQL integration tests):
 
 ```bash
 ./mvnw test
 ```
+
+Run only the registration integration tests:
+
+```bash
+./mvnw -Dtest=RegistrationIntegrationTest test
+```
+
+Testcontainers starts a temporary PostgreSQL container; the tests use a real HTTP
+server and clear the test users before and after each scenario. Redis is not
+needed for registration. The malformed JSON scenario currently exposes a bug:
+the endpoint returns 401 instead of the expected 400.
 
 ## Documentation
 
@@ -57,6 +68,15 @@ Content-Type: application/json
 {
   "username": "editor",
   "password": "password123"
+}
+```
+
+The response has status `201 Created` and contains the new user's ID and username:
+
+```json
+{
+  "id": "7c7a5b12-7cbe-4a02-9c4d-65c0d3076a3e",
+  "username": "editor"
 }
 ```
 
