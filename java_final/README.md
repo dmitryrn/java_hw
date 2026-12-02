@@ -10,35 +10,38 @@
 - Spring Security с аутентификацией через JWT
 - Документация Swagger/OpenAPI
 
-## Запуск баз данных
+## Запуск через Docker Compose
 
-Для запуска PostgreSQL и Redis необходим Docker:
-
-```bash
-docker compose up -d
-```
-
-## Запуск приложения
+Для запуска приложения, PostgreSQL и Redis необходим Docker с Docker Compose.
+Выполните команду из папки `java_final`:
 
 ```bash
-./mvnw spring-boot:run
+docker compose up --build -d
 ```
 
-Запуск всех тестов (для интеграционных тестов с PostgreSQL требуется работающий Docker):
+Приложение будет доступно на `http://localhost:8080`. Для просмотра логов:
+
+```bash
+docker compose logs -f app
+```
+
+Для остановки контейнеров без удаления данных PostgreSQL:
+
+```bash
+docker compose down
+```
+
+## Тесты
+
+Для запуска тестов локально нужны Java 21 и работающий Docker:
 
 ```bash
 ./mvnw test
 ```
 
-Запуск только интеграционных тестов регистрации:
-
-```bash
-./mvnw -Dtest=RegistrationTest test
-```
-
-Testcontainers запускает временный контейнер PostgreSQL. Тесты отправляют запросы
-на настоящий HTTP-сервер и очищают таблицу пользователей до и после каждого
-сценария. Для регистрации Redis не требуется.
+Testcontainers запускает временные контейнеры PostgreSQL и, для тестов кеша и
+аналитики, Redis. Интеграционные тесты отправляют запросы на настоящий
+HTTP-сервер; для тестов регистрации Redis не требуется.
 
 ## Документация
 
