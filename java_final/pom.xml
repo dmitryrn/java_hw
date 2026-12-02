@@ -129,6 +129,7 @@
 								<include>**/unit/**/*Test.java</include>
 								<include>**/exception/GlobalExceptionHandlerTest.java</include>
 								<include>**/adminbootstrap/AdminBootstrapTest.java</include>
+								<include>**/config/SecurityConfigTest.java</include>
 							</includes>
 						</configuration>
 					</plugin>

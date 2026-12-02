@@ -1,6 +1,6 @@
 package ru.dmitry.mediaportal.service;
 
-import org.springframework.beans.factory.annotation.Value;
+import ru.dmitry.mediaportal.config.AppProperties;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
 import org.springframework.security.oauth2.jwt.JwtClaimsSet;
 import org.springframework.security.oauth2.jwt.JwtEncoder;
@@ -18,9 +18,9 @@ public class JwtService {
 
     public JwtService(
             JwtEncoder jwtEncoder,
-            @Value("${app.jwt.expiration-seconds:3600}") long expirationSeconds) {
+            AppProperties properties) {
         this.jwtEncoder = jwtEncoder;
-        this.expirationSeconds = expirationSeconds;
+        this.expirationSeconds = properties.jwt().expirationSeconds();
     }
 
     public String createToken(String username, String role) {

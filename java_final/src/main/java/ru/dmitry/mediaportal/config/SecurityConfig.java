@@ -1,7 +1,6 @@
 package ru.dmitry.mediaportal.config;
 
 import ru.dmitry.mediaportal.repository.UserRepository;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -97,8 +96,8 @@ public class SecurityConfig {
     }
 
     @Bean
-    SecretKey jwtSecretKey(@Value("${app.jwt.secret}") String secret) {
-        return new SecretKeySpec(Base64.getDecoder().decode(secret), "HmacSHA256");
+    SecretKey jwtSecretKey(AppProperties properties) {
+        return new SecretKeySpec(Base64.getDecoder().decode(properties.jwt().secret()), "HmacSHA256");
     }
 
     @Bean

@@ -1,6 +1,7 @@
 package ru.dmitry.mediaportal.unit.service;
 
 import ru.dmitry.mediaportal.service.JwtService;
+import ru.dmitry.mediaportal.config.AppProperties;
 import org.junit.jupiter.api.Test;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.jwt.JwtEncoder;
@@ -24,7 +25,9 @@ class JwtServiceTest {
         when(encoder.encode(parameters.capture())).thenReturn(encoded);
 
         Instant before = Instant.now();
-        String token = new JwtService(encoder, 3600).createToken("editor", "USER");
+        var properties = new AppProperties(new AppProperties.Jwt("unused", 3600),
+                new AppProperties.Admin("", ""));
+        String token = new JwtService(encoder, properties).createToken("editor", "USER");
         Instant after = Instant.now();
 
         assertThat(token).isEqualTo("encoded-token");

@@ -1,6 +1,7 @@
 package ru.dmitry.adminbootstrap;
 
 import ru.dmitry.mediaportal.entity.Role;
+import ru.dmitry.mediaportal.config.AppProperties;
 import ru.dmitry.mediaportal.entity.UserEntity;
 import ru.dmitry.mediaportal.repository.UserRepository;
 import org.junit.jupiter.api.Test;
@@ -24,7 +25,7 @@ class AdminBootstrapTest {
 
     @Test
     void createsAdministratorWithEncodedPassword() throws Exception {
-        bootstrap.createAdministrator(users, passwords, " admin ", "admin-password").run(null);
+        bootstrap.createAdministrator(users, passwords, properties(" admin ", "admin-password")).run(null);
 
         var captor = ArgumentCaptor.forClass(UserEntity.class);
         verify(users).save(captor.capture());
@@ -38,7 +39,7 @@ class AdminBootstrapTest {
         when(users.findByUsername("admin"))
                 .thenReturn(Optional.of(new UserEntity("admin", "original-hash", Role.ADMIN)));
 
-        bootstrap.createAdministrator(users, passwords, "admin", "different-password").run(null);
+        bootstrap.createAdministrator(users, passwords, properties("admin", "different-password")).run(null);
 
         verify(users, never()).save(any());
     }
@@ -48,15 +49,19 @@ class AdminBootstrapTest {
         when(users.findByUsername("admin"))
                 .thenReturn(Optional.of(new UserEntity("admin", "original-hash", Role.USER)));
 
-        assertThatThrownBy(() -> bootstrap.createAdministrator(users, passwords, "admin", "admin-password").run(null))
+        assertThatThrownBy(() -> bootstrap.createAdministrator(users, passwords, properties("admin", "admin-password")).run(null))
                 .isInstanceOf(IllegalStateException.class);
         verify(users, never()).save(any());
     }
 
     @Test
     void rejectsInvalidCredentials() {
-        assertThatThrownBy(() -> bootstrap.createAdministrator(users, passwords, "a", "short").run(null))
+        assertThatThrownBy(() -> bootstrap.createAdministrator(users, passwords, properties("a", "short")).run(null))
                 .isInstanceOf(IllegalArgumentException.class);
         verify(users, never()).save(any());
+    }
+
+    private AppProperties properties(String username, String password) {
+        return new AppProperties(new AppProperties.Jwt("", 3600), new AppProperties.Admin(username, password));
     }
 }
