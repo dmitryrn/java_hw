@@ -1,47 +1,46 @@
 # Media Portal CMS
 
-Spring Boot backend for a multi-format media portal.
+Бэкенд мультиформатного медиапортала на Spring Boot.
 
-## Stack
+## Технологии
 
-- Java 21 and Spring Boot 4.0.8
-- PostgreSQL for persistent content and users
-- Redis for caching, view counters, and popularity rankings
-- Spring Security with JWT authentication
-- Swagger/OpenAPI documentation
+- Java 21 и Spring Boot 4.0.8
+- PostgreSQL для хранения контента и пользователей
+- Redis для кеширования, счётчиков просмотров и рейтинга популярности
+- Spring Security с аутентификацией через JWT
+- Документация Swagger/OpenAPI
 
-## Start dependencies
+## Запуск баз данных
 
-Docker is required for PostgreSQL and Redis:
+Для запуска PostgreSQL и Redis необходим Docker:
 
 ```bash
 docker compose up -d
 ```
 
-## Run the application
+## Запуск приложения
 
 ```bash
 ./mvnw spring-boot:run
 ```
 
-Run all tests (requires a running Docker daemon for the PostgreSQL integration tests):
+Запуск всех тестов (для интеграционных тестов с PostgreSQL требуется работающий Docker):
 
 ```bash
 ./mvnw test
 ```
 
-Run only the registration integration tests:
+Запуск только интеграционных тестов регистрации:
 
 ```bash
 ./mvnw -Dtest=RegistrationIntegrationTest test
 ```
 
-Testcontainers starts a temporary PostgreSQL container; the tests use a real HTTP
-server and clear the test users before and after each scenario. Redis is not
-needed for registration. The malformed JSON scenario currently exposes a bug:
-the endpoint returns 401 instead of the expected 400.
+Testcontainers запускает временный контейнер PostgreSQL. Тесты отправляют запросы
+на настоящий HTTP-сервер и очищают таблицу пользователей до и после каждого
+сценария. Для регистрации Redis не требуется.
 
-## Documentation
+## Документация
 
 Swagger UI:
 
@@ -55,9 +54,9 @@ OpenAPI JSON:
 http://localhost:8080/v3/api-docs
 ```
 
-## Authentication endpoints
+## Маршруты аутентификации
 
-### Register
+### Регистрация
 
 ```http
 POST /api/auth/register
@@ -71,7 +70,7 @@ Content-Type: application/json
 }
 ```
 
-The response has status `201 Created` and contains the new user's ID and username:
+Ответ имеет статус `201 Created` и содержит ID и имя нового пользователя:
 
 ```json
 {
@@ -80,7 +79,7 @@ The response has status `201 Created` and contains the new user's ID and usernam
 }
 ```
 
-### Login
+### Вход
 
 ```http
 POST /api/auth/login
@@ -94,25 +93,25 @@ Content-Type: application/json
 }
 ```
 
-Use the returned token for content management requests:
+Используйте полученный токен для запросов на управление контентом:
 
 ```text
 Authorization: Bearer <token>
 ```
 
-## Content endpoints
+## Маршруты для работы с контентом
 
-| Method | Endpoint | Access |
+| Метод | Маршрут | Доступ |
 |---|---|---|
-| `POST` | `/api/content` | Authenticated |
-| `GET` | `/api/content` | Public |
-| `GET` | `/api/content/{id}` | Public |
-| `PUT` | `/api/content/{id}` | Authenticated |
-| `DELETE` | `/api/content/{id}` | Authenticated |
-| `POST` | `/api/content/{id}/views` | Public |
-| `GET` | `/api/content/popular` | Public |
+| `POST` | `/api/content` | С аутентификацией |
+| `GET` | `/api/content` | Публичный |
+| `GET` | `/api/content/{id}` | Публичный |
+| `PUT` | `/api/content/{id}` | С аутентификацией |
+| `DELETE` | `/api/content/{id}` | С аутентификацией |
+| `POST` | `/api/content/{id}/views` | Публичный |
+| `GET` | `/api/content/popular` | Публичный |
 
-Filter the list by type:
+Фильтрация списка по типу:
 
 ```text
 GET /api/content?type=ARTICLE
@@ -120,46 +119,46 @@ GET /api/content?type=VIDEO
 GET /api/content?type=PODCAST
 ```
 
-### Article
+### Статья
 
 ```json
 {
   "type": "ARTICLE",
-  "title": "Introduction to Spring Boot",
-  "text": "Article content",
-  "author": "John Doe",
+  "title": "Введение в Spring Boot",
+  "text": "Текст статьи",
+  "author": "Иван Иванов",
   "publicationDate": "2026-10-20"
 }
 ```
 
-### Video
+### Видео
 
 ```json
 {
   "type": "VIDEO",
-  "title": "Spring Boot Tutorial",
+  "title": "Урок по Spring Boot",
   "url": "https://example.com/video",
   "durationSeconds": 1200
 }
 ```
 
-### Podcast
+### Подкаст
 
 ```json
 {
   "type": "PODCAST",
-  "title": "Java Podcast",
+  "title": "Подкаст о Java",
   "audioUrl": "https://example.com/podcast.mp3",
   "episodes": [
     {
       "number": 1,
-      "title": "Introduction",
+      "title": "Введение",
       "durationSeconds": 1800
     }
   ]
 }
 ```
 
-`POST /api/content/{id}/views` increments both the total view counter and
-the current-hour Redis sorted-set ranking. `GET /api/content/popular` returns
-the most-viewed content for the current UTC hour.
+`POST /api/content/{id}/views` увеличивает общий счётчик просмотров и обновляет
+рейтинг текущего часа в Redis Sorted Set. `GET /api/content/popular` возвращает
+наиболее просматриваемый контент за текущий час по UTC.
