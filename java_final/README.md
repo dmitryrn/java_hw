@@ -33,7 +33,7 @@ docker compose up -d
 Запуск только интеграционных тестов регистрации:
 
 ```bash
-./mvnw -Dtest=RegistrationIntegrationTest test
+./mvnw -Dtest=RegistrationTest test
 ```
 
 Testcontainers запускает временный контейнер PostgreSQL. Тесты отправляют запросы

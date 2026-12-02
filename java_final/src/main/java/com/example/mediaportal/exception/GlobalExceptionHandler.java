@@ -1,6 +1,7 @@
 package com.example.mediaportal.exception;
 
 import com.example.mediaportal.dto.ErrorResponse;
+import com.example.mediaportal.entity.ContentType;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.ConstraintViolationException;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -10,6 +11,7 @@ import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
 import java.time.Instant;
 
@@ -47,6 +49,16 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(HttpMessageNotReadableException.class)
     ResponseEntity<ErrorResponse> handleUnreadableRequest(HttpServletRequest request) {
         return response(HttpStatus.BAD_REQUEST, "Malformed JSON request", request);
+    }
+
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    ResponseEntity<ErrorResponse> handleArgumentTypeMismatch(
+            MethodArgumentTypeMismatchException exception,
+            HttpServletRequest request) {
+        String message = exception.getRequiredType() == ContentType.class
+                ? "Invalid content type"
+                : "Invalid value for parameter: " + exception.getName();
+        return response(HttpStatus.BAD_REQUEST, message, request);
     }
 
     @ExceptionHandler(DataIntegrityViolationException.class)

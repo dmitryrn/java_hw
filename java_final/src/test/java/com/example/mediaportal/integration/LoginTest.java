@@ -13,7 +13,7 @@ import java.time.Instant;
 import static com.example.mediaportal.integration.support.JsonComparators.ERROR_COMPARATOR;
 import static org.assertj.core.api.Assertions.assertThat;
 
-class LoginIntegrationTest extends IntegrationTest {
+class LoginTest extends IntegrationTest {
 
     @Autowired
     private JwtDecoder jwtDecoder;
