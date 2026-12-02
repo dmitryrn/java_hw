@@ -63,7 +63,7 @@ public class ContentService {
         Content content = contentRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Content not found: " + id));
         applyRequest(content, request);
-        return ContentResponse.from(contentRepository.save(content));
+        return ContentResponse.from(contentRepository.saveAndFlush(content));
     }
 
     @CacheEvict(cacheNames = "content", key = "#id")
