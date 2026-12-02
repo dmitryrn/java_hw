@@ -8,7 +8,7 @@
 		<version>4.0.8</version>
 		<relativePath/> <!-- lookup parent from repository -->
 	</parent>
-	<groupId>com.example</groupId>
+	<groupId>ru.dmitry</groupId>
 	<artifactId>media-portal</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
 	<name>media-portal</name>
@@ -128,6 +128,7 @@
 							<includes>
 								<include>**/unit/**/*Test.java</include>
 								<include>**/exception/GlobalExceptionHandlerTest.java</include>
+								<include>**/adminbootstrap/AdminBootstrapTest.java</include>
 							</includes>
 						</configuration>
 					</plugin>

@@ -1,4 +1,17 @@
 services:
+  init-admin:
+    build: .
+    command: ["--create-admin"]
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/media_portal
+      DB_USERNAME: media_user
+      DB_PASSWORD: media_password
+      ADMIN_USERNAME: ${ADMIN_USERNAME:-admin}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-admin-password}
+    depends_on:
+      postgres:
+        condition: service_healthy
+
   app:
     build: .
     ports:
@@ -9,7 +22,11 @@ services:
       DB_PASSWORD: media_password
       REDIS_HOST: redis
       REDIS_PORT: 6379
+      JWT_SECRET:
+      JWT_EXPIRATION_SECONDS:
     depends_on:
+      init-admin:
+        condition: service_completed_successfully
       postgres:
         condition: service_healthy
       redis:
