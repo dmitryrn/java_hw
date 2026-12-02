@@ -2,11 +2,16 @@ package com.example.mediaportal.controller;
 
 import com.example.mediaportal.dto.ContentResponse;
 import com.example.mediaportal.dto.CreateContentRequest;
+import com.example.mediaportal.dto.ErrorResponse;
 import com.example.mediaportal.dto.PopularContentResponse;
 import com.example.mediaportal.dto.ViewResponse;
 import com.example.mediaportal.entity.ContentType;
 import com.example.mediaportal.service.ContentService;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -43,6 +48,12 @@ public class ContentController {
     @PostMapping
     @Operation(summary = "Create content")
     @SecurityRequirement(name = "bearerAuth")
+    @ApiResponses({
+            @ApiResponse(responseCode = "201", description = "Content created"),
+            @ApiResponse(responseCode = "400", description = "Invalid request",
+                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorResponse.class))),
+            @ApiResponse(responseCode = "401", description = "Authentication required", content = @Content)
+    })
     public ResponseEntity<ContentResponse> create(
             @Valid @RequestBody CreateContentRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED).body(contentService.create(request));
@@ -50,6 +61,11 @@ public class ContentController {
 
     @GetMapping
     @Operation(summary = "List content")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Content list"),
+            @ApiResponse(responseCode = "400", description = "Invalid content type",
+                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorResponse.class)))
+    })
     public List<ContentResponse> findAll(
             @RequestParam(required = false) ContentType type) {
         return contentService.findAll(type);
@@ -57,6 +73,11 @@ public class ContentController {
 
     @GetMapping("/popular")
     @Operation(summary = "Get the most-viewed content for the current hour")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Popularity ranking"),
+            @ApiResponse(responseCode = "400", description = "Invalid limit",
+                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorResponse.class)))
+    })
     public List<PopularContentResponse> popular(
             @RequestParam(defaultValue = "10") @Min(1) @Max(50) int limit) {
         return contentService.popular(limit);
@@ -64,6 +85,13 @@ public class ContentController {
 
     @GetMapping("/{id}")
     @Operation(summary = "Get content by ID")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Content found"),
+            @ApiResponse(responseCode = "400", description = "Invalid ID",
+                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorResponse.class))),
+            @ApiResponse(responseCode = "404", description = "Content not found",
+                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorResponse.class)))
+    })
     public ContentResponse findById(@PathVariable UUID id) {
         return contentService.findById(id);
     }
@@ -71,6 +99,14 @@ public class ContentController {
     @PutMapping("/{id}")
     @Operation(summary = "Replace content")
     @SecurityRequirement(name = "bearerAuth")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "Content updated"),
+            @ApiResponse(responseCode = "400", description = "Invalid ID or request",
+                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorResponse.class))),
+            @ApiResponse(responseCode = "401", description = "Authentication required", content = @Content),
+            @ApiResponse(responseCode = "404", description = "Content not found",
+                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorResponse.class)))
+    })
     public ContentResponse update(
             @PathVariable UUID id,
             @Valid @RequestBody CreateContentRequest request) {
@@ -80,6 +116,14 @@ public class ContentController {
     @DeleteMapping("/{id}")
     @Operation(summary = "Delete content")
     @SecurityRequirement(name = "bearerAuth")
+    @ApiResponses({
+            @ApiResponse(responseCode = "204", description = "Content deleted", content = @Content),
+            @ApiResponse(responseCode = "400", description = "Invalid ID",
+                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorResponse.class))),
+            @ApiResponse(responseCode = "401", description = "Authentication required", content = @Content),
+            @ApiResponse(responseCode = "404", description = "Content not found",
+                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorResponse.class)))
+    })
     public ResponseEntity<Void> delete(@PathVariable UUID id) {
         contentService.delete(id);
         return ResponseEntity.noContent().build();
@@ -87,6 +131,13 @@ public class ContentController {
 
     @PostMapping("/{id}/views")
     @Operation(summary = "Record a content view")
+    @ApiResponses({
+            @ApiResponse(responseCode = "200", description = "View recorded"),
+            @ApiResponse(responseCode = "400", description = "Invalid ID",
+                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorResponse.class))),
+            @ApiResponse(responseCode = "404", description = "Content not found",
+                    content = @Content(mediaType = "application/json", schema = @Schema(implementation = ErrorResponse.class)))
+    })
     public ViewResponse registerView(@PathVariable UUID id) {
         return contentService.registerView(id);
     }
